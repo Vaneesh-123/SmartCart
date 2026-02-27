@@ -1,0 +1,33 @@
+{% extends "base_admin.html" %}
+{% block page_title %}All Users{% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-header">
+        <h3>👥 All Registered Users ({{ users|length }})</h3>
+    </div>
+    {% if users %}
+    <table class="data-table">
+        <thead>
+            <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Joined</th></tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ u.name }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.phone or '—' }}</td>
+            <td><span class="badge badge-success">{{ u.order_count }} orders</span></td>
+            <td>{{ u.created_at.strftime('%d %b %Y') if u.created_at else 'N/A' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state" style="padding:40px;">
+        <div class="empty-icon">👥</div>
+        <h3>No users registered yet</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

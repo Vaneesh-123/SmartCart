@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin — SmartCart{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="admin-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sidebar {% if session.get('is_super_admin') %}sidebar-super{% endif %}">
+        <div class="sidebar-logo">
+            🛒 <span>SmartCart
+                {% if session.get('is_super_admin') %}
+                <small style="display:block;font-size:10px;color:#ffd700;font-weight:600;letter-spacing:1px;">SUPER ADMIN</small>
+                {% else %}
+                <small style="display:block;font-size:10px;color:rgba(255,255,255,0.5);">Admin Panel</small>
+                {% endif %}
+            </span>
+        </div>
+        <nav class="sidebar-menu">
+            {% if session.get('is_super_admin') %}
+            <!-- SUPER ADMIN MENU -->
+            <div class="menu-section">Overview</div>
+            <a href="/super-admin/dashboard" class="{{ 'active' if '/super-admin/dashboard' in request.path }}">
+                📊 <span>Dashboard</span>
+            </a>
+
+            <div class="menu-section">Management</div>
+            <a href="/super-admin/admins" class="{{ 'active' if '/super-admin/admins' in request.path }}">
+                👤 <span>Manage Admins</span>
+            </a>
+            <a href="/super-admin/users" class="{{ 'active' if '/super-admin/users' in request.path }}">
+                👥 <span>All Users</span>
+            </a>
+
+            <div class="menu-section">Catalog</div>
+            <a href="/super-admin/products" class="{{ 'active' if '/super-admin/products' in request.path }}">
+                📦 <span>All Products</span>
+            </a>
+            <a href="/admin/add-item" class="{{ 'active' if request.path == '/admin/add-item' }}">
+                ➕ <span>Add Product</span>
+            </a>
+
+            <div class="menu-section">Orders</div>
+            <a href="/super-admin/orders" class="{{ 'active' if '/super-admin/orders' in request.path }}">
+                🧾 <span>All Orders</span>
+            </a>
+
+            <div class="menu-section">Account</div>
+            <a href="/admin/profile" class="{{ 'active' if '/profile' in request.path }}">
+                ⚙️ <span>Profile</span>
+            </a>
+            <a href="/admin-logout">
+                🚪 <span>Logout</span>
+            </a>
+
+            {% else %}
+            <!-- REGULAR ADMIN MENU -->
+            <div class="menu-section">Main</div>
+            <a href="/admin-dashboard" class="{{ 'active' if request.path == '/admin-dashboard' }}">
+                📊 <span>Dashboard</span>
+            </a>
+
+            <div class="menu-section">My Catalog</div>
+            <a href="/admin/item-list" class="{{ 'active' if '/item' in request.path }}">
+                📦 <span>My Products</span>
+            </a>
+            <a href="/admin/add-item" class="{{ 'active' if request.path == '/admin/add-item' }}">
+                ➕ <span>Add Product</span>
+            </a>
+
+            <div class="menu-section">My Sales</div>
+            <a href="/admin/orders" class="{{ 'active' if request.path == '/admin/orders' }}">
+                🧾 <span>My Orders</span>
+            </a>
+
+            <div class="menu-section">Account</div>
+            <a href="/admin/profile" class="{{ 'active' if '/profile' in request.path }}">
+                👤 <span>Profile</span>
+            </a>
+            <a href="/admin-logout">
+                🚪 <span>Logout</span>
+            </a>
+            {% endif %}
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+            <div style="display:flex;align-items:center;gap:12px;">
+                {% if session.get('is_super_admin') %}
+                <span style="background:linear-gradient(135deg,#6a11cb,#2575fc);color:white;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;">👑 SUPER ADMIN</span>
+                {% endif %}
+                <span style="font-size:14px;color:#666;">{{ session.get('admin_name','Admin') }}</span>
+                <a href="/admin/profile" style="font-size:13px;">⚙️</a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <div style="padding:0 24px;margin-top:12px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">
+                {{ '✅' if category == 'success' else '⚠️' }} {{ message }}
+            </div>
+          {% endfor %}
+        {% endwith %}
+        </div>
+
+        <div class="admin-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

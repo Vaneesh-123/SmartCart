@@ -1,0 +1,92 @@
+{% extends "base_admin.html" %}
+{% block title %}Super Admin Dashboard — SmartCart{% endblock %}
+{% block page_title %}Super Admin Dashboard{% endblock %}
+{% block content %}
+
+<!-- Super Admin Banner -->
+<div style="background:linear-gradient(135deg,#6a11cb,#2575fc);color:white;border-radius:12px;padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+        <h2 style="font-size:20px;font-weight:700;">👑 Super Admin Control Panel</h2>
+        <p style="font-size:13px;opacity:0.85;margin-top:4px;">Full platform access — manage all admins, products, orders, and users.</p>
+    </div>
+    <span style="background:rgba(255,255,255,0.2);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;">SUPER ADMIN</span>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid" style="grid-template-columns:repeat(5,1fr);">
+    <div class="stat-card">
+        <div class="stat-icon blue">📦</div>
+        <div class="stat-info"><h3>{{ total_products }}</h3><p>All Products</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">👤</div>
+        <div class="stat-info"><h3>{{ total_admins }}</h3><p>Admins</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">👥</div>
+        <div class="stat-info"><h3>{{ total_users }}</h3><p>Users</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red">🧾</div>
+        <div class="stat-info"><h3>{{ total_orders }}</h3><p>Orders</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">💰</div>
+        <div class="stat-info"><h3>₹{{ "%.0f"|format(revenue) }}</h3><p>Revenue</p></div>
+    </div>
+</div>
+
+<!-- Admin Overview -->
+<div class="table-card" style="margin-bottom:24px;">
+    <div class="table-header">
+        <h3>👤 Registered Admins</h3>
+        <a href="/super-admin/admins" class="btn btn-sm btn-outline">Manage All</a>
+    </div>
+    {% if admins %}
+    <table class="data-table">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Products</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for a in admins %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ a.name }}</td>
+            <td>{{ a.email }}</td>
+            <td><span class="badge badge-warning">{{ a.product_count }} products</span></td>
+            <td><a href="/super-admin/delete-admin/{{ a.admin_id }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this admin and all their data?')">🗑 Remove</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state" style="padding:30px;"><p>No regular admins registered yet.</p></div>
+    {% endif %}
+</div>
+
+<!-- Recent Orders -->
+<div class="table-card">
+    <div class="table-header">
+        <h3>🕒 Recent Orders (Platform-wide)</h3>
+        <a href="/super-admin/orders" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    {% if recent_orders %}
+    <table class="data-table">
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for order in recent_orders %}
+        <tr>
+            <td>#{{ order.order_id }}</td>
+            <td>{{ order.user_name }}</td>
+            <td>₹{{ order.amount }}</td>
+            <td><span class="badge badge-success">{{ order.payment_status }}</span></td>
+            <td>{{ order.created_at.strftime('%d %b %Y') if order.created_at else '-' }}</td>
+            <td><a href="/admin/order-details/{{ order.order_id }}" class="btn btn-sm btn-outline">View</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state" style="padding:30px;"><p>No orders yet.</p></div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base_admin.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>👥 Manage Admins</h2>
+    <p>Approve, reject, or remove admin accounts</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- Pending Requests Banner -->
+{% set pending = admins | selectattr('approval_status', 'equalto', 'pending') | list %}
+{% if pending %}
+<div class="pending-banner">
+    🔔 <strong>{{ pending | length }} pending approval request{{ 's' if pending|length > 1 }}</strong> — Review them below.
+</div>
+{% endif %}
+
+<div class="card">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Products</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for admin in admins %}
+            <tr class="{% if admin.approval_status == 'pending' %}row-pending{% elif admin.approval_status == 'rejected' %}row-rejected{% endif %}">
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ admin.name }}</strong></td>
+                <td>{{ admin.email }}</td>
+                <td>{{ admin.product_count }}</td>
+                <td>
+                    {% if admin.approval_status == 'approved' %}
+                        <span class="badge badge-approved">✅ Approved</span>
+                    {% elif admin.approval_status == 'pending' %}
+                        <span class="badge badge-pending">⏳ Pending</span>
+                    {% else %}
+                        <span class="badge badge-rejected">❌ Rejected</span>
+                    {% endif %}
+                </td>
+                <td class="action-btns">
+                    {% if admin.approval_status == 'pending' %}
+                        <a href="/super-admin/approve-panel/{{ admin.admin_id }}"
+                           class="btn btn-approve"
+                           onclick="return confirm('Approve {{ admin.name }}?')">✅ Approve</a>
+                        <a href="/super-admin/reject-panel/{{ admin.admin_id }}"
+                           class="btn btn-reject"
+                           onclick="return confirm('Reject {{ admin.name }}?')">❌ Reject</a>
+                    {% elif admin.approval_status == 'rejected' %}
+                        <a href="/super-admin/approve-panel/{{ admin.admin_id }}"
+                           class="btn btn-approve"
+                           onclick="return confirm('Re-approve {{ admin.name }}?')">✅ Re-approve</a>
+                        <a href="/super-admin/delete-admin/{{ admin.admin_id }}"
+                           class="btn btn-delete"
+                           onclick="return confirm('Delete this admin permanently?')">🗑 Delete</a>
+                    {% else %}
+                        <a href="/super-admin/reject-panel/{{ admin.admin_id }}"
+                           class="btn btn-reject"
+                           onclick="return confirm('Revoke {{ admin.name }}\'s access?')">🚫 Revoke</a>
+                        <a href="/super-admin/delete-admin/{{ admin.admin_id }}"
+                           class="btn btn-delete"
+                           onclick="return confirm('Delete this admin permanently?')">🗑 Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;color:#888;padding:32px;">No admins registered yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.pending-banner {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-left: 5px solid #ffc107;
+    color: #856404;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+.row-pending { background: #fffde7; }
+.row-rejected { background: #ffeef0; }
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.badge-approved { background: #d4edda; color: #155724; }
+.badge-pending  { background: #fff3cd; color: #856404; }
+.badge-rejected { background: #f8d7da; color: #721c24; }
+
+.action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn { padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn-approve { background: #2e7d32; color: white; }
+.btn-approve:hover { background: #1b5e20; }
+.btn-reject  { background: #e65100; color: white; }
+.btn-reject:hover { background: #bf360c; }
+.btn-delete  { background: #c62828; color: white; }
+.btn-delete:hover { background: #7f0000; }
+</style>
+{% endblock %}

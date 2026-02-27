@@ -1,0 +1,42 @@
+{% extends "base_admin.html" %}
+{% block page_title %}All Products (Platform){% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-header">
+        <h3>📦 All Products — Platform Wide ({{ products|length }})</h3>
+        <span class="badge" style="background:#e3d5ff;color:#6a11cb;">Super Admin View</span>
+    </div>
+    {% if products %}
+    <table class="data-table">
+        <thead>
+            <tr><th>#</th><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Admin</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.product_id }}</td>
+            <td><img class="product-thumb" src="/static/uploads/product_images/{{ product.image }}" alt="{{ product.name }}"></td>
+            <td><strong>{{ product.name }}</strong></td>
+            <td><span class="badge badge-warning">{{ product.category }}</span></td>
+            <td>₹{{ product.price }}</td>
+            <td>{{ product.stock or 'N/A' }}</td>
+            <td><span class="badge" style="background:#e3f2fd;color:#1565c0;">{{ product.admin_name or 'Unknown' }}</span></td>
+            <td>
+                <div class="action-btns">
+                    <a href="/admin/view-item/{{ product.product_id }}" class="btn btn-sm btn-outline">👁 View</a>
+                    <a href="/admin/update-item/{{ product.product_id }}" class="btn btn-sm btn-primary">✏️ Edit</a>
+                    <a href="/admin/delete-item/{{ product.product_id }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this product?')">🗑</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state" style="padding:40px;">
+        <div class="empty-icon">📦</div>
+        <h3>No products yet</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

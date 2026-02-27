@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart — India's Best Online Shopping</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="topbar-inner">
+        <span>🚚 Free delivery on orders above ₹499</span>
+        <span>|</span>
+        <span>📞 24/7 Customer Support</span>
+        <span>|</span>
+        <span>🔄 Easy 10-day Returns</span>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="landing-nav">
+    <div class="landing-nav-inner">
+        <a class="brand" href="/">🛒 SmartCart <span>India's Store</span></a>
+        <div class="nav-search-wrap">
+            <form class="nav-search-form" action="/user/products" method="GET">
+                <input type="text" name="search" placeholder="Search for products, brands and more...">
+                <button type="submit">🔍 Search</button>
+            </form>
+        </div>
+        <div class="nav-actions">
+            <a href="/user-login" class="nav-btn nav-btn-login">Login</a>
+            <a href="/user-register" class="nav-btn nav-btn-register">Sign Up</a>
+            <a href="/admin-login" class="nav-btn nav-btn-admin">Admin</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO BANNER -->
+<section class="hero-section">
+    <div class="hero-content">
+        <div class="hero-badge">🆕 New Season Sale</div>
+        <h1>Shop Smart,<br>Live Better</h1>
+        <p>Millions of products at unbeatable prices. Free delivery, easy returns, and 24/7 support.</p>
+        <div class="hero-buttons">
+            <a href="/user-register" class="hero-btn-primary">Start Shopping →</a>
+            <a href="/user-login" class="hero-btn-secondary">Already a member? Login</a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat"><strong>10M+</strong><span>Products</span></div>
+            <div class="hero-stat"><strong>5M+</strong><span>Customers</span></div>
+            <div class="hero-stat"><strong>99%</strong><span>Satisfaction</span></div>
+        </div>
+    </div>
+    <div class="hero-image">
+        <div class="hero-img-card">
+            <div class="hero-emoji-grid">
+                <span>📱</span><span>👗</span><span>🏠</span>
+                <span>📚</span><span>⚽</span><span>💻</span>
+                <span>🎧</span><span>🧴</span><span>🎮</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section-wrap">
+    <div class="section-header">
+        <h2>Shop by Category</h2>
+        <a href="/user-login" class="see-all">See All →</a>
+    </div>
+    <div class="category-grid">
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">📱</div>
+            <span>Electronics</span>
+        </a>
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">👗</div>
+            <span>Fashion</span>
+        </a>
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">🏠</div>
+            <span>Home & Living</span>
+        </a>
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">📚</div>
+            <span>Books</span>
+        </a>
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">⚽</div>
+            <span>Sports</span>
+        </a>
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">💄</div>
+            <span>Beauty</span>
+        </a>
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">🎮</div>
+            <span>Gaming</span>
+        </a>
+        <a href="/user-login" class="cat-card">
+            <div class="cat-icon">🧸</div>
+            <span>Toys</span>
+        </a>
+    </div>
+</section>
+
+<!-- DEALS BANNER -->
+<section class="deals-banner">
+    <div class="deals-inner">
+        <div class="deal-tag">⚡ Flash Sale</div>
+        <h2>Today's Top Deals</h2>
+        <p>Grab them before they're gone!</p>
+        <a href="/user-register" class="deal-cta">Shop Now</a>
+    </div>
+</section>
+
+<!-- FEATURED PRODUCTS (preview — blurred/locked) -->
+{% if featured %}
+<section class="section-wrap">
+    <div class="section-header">
+        <h2>🔥 Featured Products</h2>
+        <a href="/user-register" class="see-all">View All →</a>
+    </div>
+    <div class="landing-products">
+        {% for p in featured[:8] %}
+        <div class="lp-card">
+            <div class="lp-img-wrap">
+                <img src="/static/uploads/product_images/{{ p.image }}" alt="{{ p.name }}">
+                <div class="lp-badge">New</div>
+            </div>
+            <div class="lp-info">
+                <p class="lp-cat">{{ p.category }}</p>
+                <h4>{{ p.name[:30] }}{% if p.name|length > 30 %}...{% endif %}</h4>
+                <div class="lp-price">₹{{ p.price }}</div>
+                <div class="lp-stars">⭐⭐⭐⭐⭐ ({{ range(50,500)|random }})</div>
+            </div>
+            <a href="/user-login" class="lp-btn">Login to Buy</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- FEATURES / TRUST SIGNALS -->
+<section class="features-section">
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h3>Free Delivery</h3>
+            <p>On orders above ₹499. Fast delivery across India.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔄</div>
+            <h3>Easy Returns</h3>
+            <p>10-day hassle-free return policy on all products.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure Payments</h3>
+            <p>100% secure checkout via Razorpay. Your data is safe.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🎧</div>
+            <h3>24/7 Support</h3>
+            <p>Customer support always available for you.</p>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section-wrap how-section">
+    <h2 style="text-align:center;margin-bottom:32px;font-size:28px;">How SmartCart Works</h2>
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-icon">📝</div>
+            <h3>Create Account</h3>
+            <p>Register for free in seconds. No credit card required.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-icon">🛒</div>
+            <h3>Browse & Add to Cart</h3>
+            <p>Explore millions of products and add favourites to cart.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-icon">💳</div>
+            <h3>Secure Checkout</h3>
+            <p>Pay safely using UPI, card, netbanking, or wallets.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">4</div>
+            <div class="step-icon">📦</div>
+            <h3>Fast Delivery</h3>
+            <p>Receive your order at your doorstep quickly.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+    <div class="cta-inner">
+        <h2>Ready to Start Shopping?</h2>
+        <p>Join millions of happy SmartCart customers today!</p>
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+            <a href="/user-register" class="cta-btn-primary">Create Free Account</a>
+            <a href="/user-login" class="cta-btn-secondary">Login to Your Account</a>
+        </div>
+        <p style="margin-top:16px;font-size:13px;opacity:0.7;">Are you a seller? <a href="/admin-signup" style="color:white;text-decoration:underline;">Register as Admin</a></p>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>🛒 SmartCart</h4>
+            <p style="font-size:13px;opacity:0.6;line-height:1.7;">India's trusted online shopping destination. Shop smart, live better.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <a href="/user-register">Register</a>
+            <a href="/user-login">Login</a>
+            <a href="/admin-login">Admin Panel</a>
+        </div>
+        <div class="footer-col">
+            <h4>Help</h4>
+            <a href="#">Payments</a>
+            <a href="#">Shipping</a>
+            <a href="#">Returns</a>
+            <a href="#">FAQ</a>
+        </div>
+        <div class="footer-col">
+            <h4>Policy</h4>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Use</a>
+            <a href="#">Security</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 SmartCart. All rights reserved. | Developed by Vaneesh</p>
+        <p>Built with ❤️ using Flask, MySQL & Python</p>
+    </div>
+</footer>
+
+</body>
+</html>

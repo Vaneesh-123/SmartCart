@@ -1,0 +1,98 @@
+{% extends "base_user.html" %}
+{% block title %}Home — SmartCart{% endblock %}
+{% block content %}
+
+<!-- HERO BANNER -->
+<div class="user-hero">
+    <div class="user-hero-inner">
+        <div class="user-hero-text">
+            <h1>Welcome back, {{ user_name }}! 👋</h1>
+            <p>Discover amazing deals on millions of products</p>
+            <a href="/user/products" class="btn btn-secondary" style="font-size:16px;padding:12px 32px;">Shop Now →</a>
+        </div>
+        <div class="user-hero-art">
+            <span>🛒</span>
+        </div>
+    </div>
+</div>
+
+<div class="page-wrapper">
+
+    <!-- CATEGORY QUICK LINKS -->
+    <div class="dash-section">
+        <div class="dash-section-header">
+            <h3>Shop by Category</h3>
+            <a href="/user/products" class="see-all-link">See All →</a>
+        </div>
+        <div class="dash-cat-grid">
+            <a href="/user/products?category=Electronics" class="dash-cat-card">
+                <span class="dash-cat-icon">📱</span>
+                <p>Electronics</p>
+            </a>
+            <a href="/user/products?category=Fashion" class="dash-cat-card">
+                <span class="dash-cat-icon">👗</span>
+                <p>Fashion</p>
+            </a>
+            <a href="/user/products?category=Home" class="dash-cat-card">
+                <span class="dash-cat-icon">🏠</span>
+                <p>Home & Kitchen</p>
+            </a>
+            <a href="/user/products?category=Books" class="dash-cat-card">
+                <span class="dash-cat-icon">📚</span>
+                <p>Books</p>
+            </a>
+            <a href="/user/products?category=Sports" class="dash-cat-card">
+                <span class="dash-cat-icon">⚽</span>
+                <p>Sports</p>
+            </a>
+            <a href="/user/products" class="dash-cat-card">
+                <span class="dash-cat-icon">🛒</span>
+                <p>All Products</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- FEATURED PRODUCTS -->
+    {% if featured %}
+    <div class="dash-section">
+        <div class="dash-section-header">
+            <h3>🔥 Featured Products</h3>
+            <a href="/user/products" class="see-all-link">View All →</a>
+        </div>
+        <div class="product-grid">
+            {% for product in featured %}
+            <div class="product-card">
+                <img class="product-card-img" src="/static/uploads/product_images/{{ product.image }}" alt="{{ product.name }}">
+                <div class="product-card-body">
+                    <p class="category">{{ product.category }}</p>
+                    <h4>{{ product.name }}</h4>
+                    <p class="price price-inr">{{ product.price }}</p>
+                </div>
+                <div class="product-card-footer">
+                    <a href="/user/product/{{ product.product_id }}" class="btn btn-outline" style="font-size:12px;">Details</a>
+                    <a href="/user/add-to-cart/{{ product.product_id }}" class="btn btn-secondary" style="font-size:12px;">🛒 Add</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- PROMO CARDS -->
+    <div class="promo-grid">
+        <div class="promo-card promo-blue">
+            <h3>🚚 Free Delivery</h3>
+            <p>On all orders above ₹499</p>
+        </div>
+        <div class="promo-card promo-orange">
+            <h3>🔄 Easy Returns</h3>
+            <p>10-day hassle-free returns</p>
+        </div>
+        <div class="promo-card promo-green">
+            <h3>🔒 Secure Payments</h3>
+            <p>100% safe & encrypted</p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

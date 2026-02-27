@@ -1,0 +1,27 @@
+{% extends "base_admin_auth.html" %}
+{% block auth_title %}Setup Super Admin{% endblock %}
+{% block auth_heading %}Create Super Admin{% endblock %}
+{% block auth_sub %}One-time setup — creates the platform owner account{% endblock %}
+{% block auth_form %}
+<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:12px;margin-bottom:20px;font-size:13px;">
+    ⚠️ This page is only available once. After creating the Super Admin, this page will be disabled.
+</div>
+<form method="POST" action="/setup-super-admin">
+    <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Super Admin Name" required>
+    </div>
+    <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="superadmin@smartcart.in" required>
+    </div>
+    <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Strong password" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full" style="background:linear-gradient(135deg,#6a11cb,#2575fc);">
+        👑 Create Super Admin
+    </button>
+</form>
+<div class="auth-footer"><a href="/admin-login">← Back to Login</a></div>
+{% endblock %}
