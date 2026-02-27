@@ -161,23 +161,34 @@ def setup_super_admin():
         conn.close()
         return render_template("admin/setup_super_admin.html")
 
-    name = request.form['name']
-    email = request.form['email']
+    name     = request.form['name']
+    email    = request.form['email']
     password = request.form['password']
-    hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+    hashed   = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+
     try:
         cursor.execute(
             "INSERT INTO admin (name, email, password, is_super_admin, approval_status) VALUES (?, ?, ?, 1, 'approved')",
             (name, email, hashed)
         )
         conn.commit()
-        flash("Super Admin created! Please login.", "success")
+
+        # ✅ Auto-login the super admin immediately after creation
+        new_admin_id = cursor.lastrowid
+        session['admin_id']       = new_admin_id
+        session['admin_name']     = name
+        session['admin_email']    = email
+        session['is_super_admin'] = True
+
+        flash("Super Admin created successfully! Welcome.", "success")
+        return redirect('/super-admin/dashboard')
+
     except Exception as e:
         conn.rollback()
         flash(f"Error: {str(e)}", "danger")
+        return redirect('/setup-super-admin')
     finally:
         conn.close()
-    return redirect('/admin-login')
 
 
 # =========================================================
@@ -188,7 +199,7 @@ def admin_signup():
     if request.method == "GET":
         return render_template("admin/admin_signup.html")
 
-    name = request.form['name']
+    name  = request.form['name']
     email = request.form['email']
 
     conn = get_db_connection()
@@ -201,7 +212,7 @@ def admin_signup():
         flash("Email already registered. Please login.", "danger")
         return redirect('/admin-signup')
 
-    session['signup_name'] = name
+    session['signup_name']  = name
     session['signup_email'] = email
     otp = random.randint(100000, 999999)
     session['otp'] = otp
@@ -228,10 +239,10 @@ def verify_otp_post():
         flash("Invalid OTP. Try again!", "danger")
         return redirect('/verify-otp')
 
-    hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+    hashed         = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
     approval_token = secrets.token_urlsafe(32)
-    admin_name  = session.get('signup_name')
-    admin_email = session.get('signup_email')
+    admin_name     = session.get('signup_name')
+    admin_email    = session.get('signup_email')
 
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -252,7 +263,7 @@ def verify_otp_post():
     super_admin = get_super_admin_email()
     if super_admin:
         approve_url = url_for('approve_admin', token=approval_token, _external=True)
-        reject_url  = url_for('reject_admin', token=approval_token, _external=True)
+        reject_url  = url_for('reject_admin',  token=approval_token, _external=True)
         msg = Message(
             "🔔 New Admin Registration — Approval Required | SmartCart",
             sender=config.MAIL_USERNAME,
@@ -533,9 +544,9 @@ def admin_forgot_password():
         return redirect('/admin-forgot-password')
 
     otp = random.randint(100000, 999999)
-    session['reset_otp'] = otp
+    session['reset_otp']   = otp
     session['reset_email'] = email
-    session['reset_role'] = 'admin'
+    session['reset_role']  = 'admin'
 
     msg = Message("SmartCart Password Reset OTP", sender=config.MAIL_USERNAME, recipients=[email])
     msg.body = f"Your OTP to reset SmartCart Admin password is: {otp}. Valid for 10 minutes."
@@ -563,8 +574,8 @@ def verify_reset_otp():
         return redirect('/verify-reset-otp')
 
     hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt())
-    role  = session.get('reset_role', 'admin')
-    email = session.get('reset_email')
+    role   = session.get('reset_role', 'admin')
+    email  = session.get('reset_email')
 
     conn = get_db_connection()
     cursor = conn.cursor()
