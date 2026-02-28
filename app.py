@@ -5,6 +5,7 @@ import bcrypt
 import random
 import secrets
 import config
+from datetime import datetime 
 import os
 from werkzeug.utils import secure_filename
 import razorpay
@@ -842,15 +843,28 @@ def super_admin_orders():
 def super_admin_users():
     if not session.get('is_super_admin'):
         return redirect('/admin-login')
+
     conn = get_db_connection()
     cursor = conn.cursor()
+
     cursor.execute("""
         SELECT u.*, COUNT(o.order_id) as order_count
         FROM users u LEFT JOIN orders o ON u.user_id=o.user_id
         GROUP BY u.user_id ORDER BY u.created_at DESC
     """)
+
     users = cursor.fetchall()
     conn.close()
+
+    # ✅ Convert rows to dict and fix created_at
+    users = [dict(u) for u in users]
+
+    for u in users:
+        if u.get('created_at'):
+            u['created_at'] = datetime.strptime(
+                u['created_at'], "%Y-%m-%d %H:%M:%S"
+            )
+
     return render_template("admin/manage_users.html", users=users)
 
 
