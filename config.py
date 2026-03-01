@@ -1,5 +1,5 @@
 
-BASE_URL = "http://127.0.0.1:5000"
+BASE_URL = "https://bandarivaneesh31.pythonanywhere.com"
 
 SECRET_KEY = "abc123_smartcart_2026"
 

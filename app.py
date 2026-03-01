@@ -17,6 +17,7 @@ from flask import url_for
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 
+
 razorpay_client = razorpay.Client(auth=(config.RAZORPAY_KEY_ID, config.RAZORPAY_KEY_SECRET))
 
 app.config['MAIL_SERVER'] = config.MAIL_SERVER
@@ -125,6 +126,13 @@ def get_super_admin_email():
     row = cursor.fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+# =========================================================
+# INITIAL SETUP (RUN ALWAYS)
+# =========================================================
+ensure_upload_dirs()
+init_db()
 
 
 # =========================================================
@@ -308,7 +316,9 @@ def verify_otp_post():
             </div>
             <p style="font-size:13px;color:#888;margin-top:24px;">
               You can also manage all pending requests from your
-              <a href="{config.BASE_URL}/super-admin/admins" style="color:#1a237e;">Admin Management Panel</a>.
+              <a href="{url_for('admin_login', _external=True)}" style="color:#1a237e;">
+                Admin Management Panel
+              </a>
             </p>
           </div>
           <div style="background:#f5f5f5;padding:14px 32px;font-size:12px;color:#999;text-align:center;">
@@ -380,7 +390,7 @@ def approve_admin(token):
             <p style="color:#444;">Your SmartCart admin account has been <strong style="color:#2e7d32;">approved</strong> by the Super Admin.</p>
             <p style="color:#444;">You can now login and start managing your products.</p>
             <div style="text-align:center;margin:28px 0;">
-              <a href="{config.BASE_URL}/admin-login"
+              <a href="{url_for('super_admin_admins', _external=True)}"
                  style="background:#2874f0;color:white;padding:14px 36px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700;display:inline-block;">
                  Login to Admin Panel →
               </a>
@@ -473,7 +483,7 @@ def approve_admin_panel(admin_id):
             <h3>Hi {admin['name']},</h3>
             <p>Your SmartCart admin account has been <strong style="color:#2e7d32;">approved</strong>!</p>
             <div style="text-align:center;margin:24px 0;">
-              <a href="{config.BASE_URL}/admin-login" style="background:#2874f0;color:white;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;">Login Now →</a>
+              <a href="{url_for('admin_login', _external=True)}" style="background:#2874f0;color:white;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;">Login Now →</a>
             </div>
           </div>
         </div>"""
@@ -1764,6 +1774,4 @@ def user_profile_update():
 
 
 if __name__ == '__main__':
-    ensure_upload_dirs()
-    init_db()   # Creates all tables on first run
     app.run(debug=True)
