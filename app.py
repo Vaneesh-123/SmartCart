@@ -5,7 +5,7 @@ import bcrypt
 import random
 import secrets
 import config
-from datetime import datetime 
+from datetime import datetime
 import os
 from werkzeug.utils import secure_filename
 import razorpay
@@ -13,10 +13,8 @@ import traceback
 from utils.pdf_generator import generate_pdf
 from flask import url_for
 
-
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
-
 
 razorpay_client = razorpay.Client(auth=(config.RAZORPAY_KEY_ID, config.RAZORPAY_KEY_SECRET))
 
@@ -28,12 +26,19 @@ app.config['MAIL_PASSWORD'] = config.MAIL_PASSWORD
 
 mail = Mail(app)
 
-UPLOAD_FOLDER = 'static/uploads/product_images'
-ADMIN_UPLOAD_FOLDER = 'static/uploads/admin_profiles'
+# =========================================================
+# FIX 1: Use absolute paths so PythonAnywhere can find folders
+# =========================================================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads', 'product_images')
+ADMIN_UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads', 'admin_profiles')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['ADMIN_UPLOAD_FOLDER'] = ADMIN_UPLOAD_FOLDER
 
-DB_PATH = os.environ.get('SQLITE_DB_PATH', 'smartcart.db')
+# =========================================================
+# FIX 2: Absolute path for SQLite DB
+# =========================================================
+DB_PATH = os.environ.get('SQLITE_DB_PATH', os.path.join(BASE_DIR, 'smartcart.db'))
 
 
 # =========================================================
@@ -41,7 +46,7 @@ DB_PATH = os.environ.get('SQLITE_DB_PATH', 'smartcart.db')
 # =========================================================
 def get_db_connection():
     conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row   # Enables dict-like column access
+    conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
@@ -181,17 +186,13 @@ def setup_super_admin():
             (name, email, hashed)
         )
         conn.commit()
-
-        # ✅ Auto-login the super admin immediately after creation
         new_admin_id = cursor.lastrowid
         session['admin_id']       = new_admin_id
         session['admin_name']     = name
         session['admin_email']    = email
         session['is_super_admin'] = True
-
         flash("Super Admin created successfully! Welcome.", "success")
         return redirect('/super-admin/dashboard')
-
     except Exception as e:
         conn.rollback()
         flash(f"Error: {str(e)}", "danger")
@@ -303,26 +304,10 @@ def verify_otp_post():
                 </td>
               </tr>
             </table>
-            <p style="font-size:15px;color:#333;margin-bottom:24px;">Click a button below to approve or reject this request:</p>
             <div style="text-align:center;margin:24px 0;">
-              <a href="{approve_url}"
-                 style="background:#2e7d32;color:white;padding:14px 36px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700;display:inline-block;margin-right:16px;">
-                 ✅ Approve Admin
-              </a>
-              <a href="{reject_url}"
-                 style="background:#c62828;color:white;padding:14px 36px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700;display:inline-block;">
-                 ❌ Reject Admin
-              </a>
+              <a href="{approve_url}" style="background:#2e7d32;color:white;padding:14px 36px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700;display:inline-block;margin-right:16px;">✅ Approve Admin</a>
+              <a href="{reject_url}" style="background:#c62828;color:white;padding:14px 36px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700;display:inline-block;">❌ Reject Admin</a>
             </div>
-            <p style="font-size:13px;color:#888;margin-top:24px;">
-              You can also manage all pending requests from your
-              <a href="{url_for('admin_login', _external=True)}" style="color:#1a237e;">
-                Admin Management Panel
-              </a>
-            </p>
-          </div>
-          <div style="background:#f5f5f5;padding:14px 32px;font-size:12px;color:#999;text-align:center;">
-            SmartCart Super Admin Notification — Do not reply to this email.
           </div>
         </div>
         """
@@ -331,17 +316,13 @@ def verify_otp_post():
     msg2 = Message("SmartCart — Registration Received", sender=config.MAIL_USERNAME, recipients=[admin_email])
     msg2.html = f"""
     <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #ddd;border-radius:10px;overflow:hidden;">
-      <div style="background:#2874f0;color:white;padding:24px 32px;">
-        <h2 style="margin:0;">🛒 SmartCart</h2>
-      </div>
+      <div style="background:#2874f0;color:white;padding:24px 32px;"><h2 style="margin:0;">🛒 SmartCart</h2></div>
       <div style="padding:24px 32px;">
-        <h3 style="color:#222;">Hi {admin_name}, your registration is received!</h3>
-        <p style="color:#444;">Your admin account has been submitted successfully.</p>
+        <h3>Hi {admin_name}, your registration is received!</h3>
         <div style="background:#fff8e1;border-left:4px solid #ffc107;padding:14px 16px;border-radius:4px;margin:20px 0;">
           <strong>⏳ Awaiting Super Admin Approval</strong><br>
-          <span style="font-size:14px;color:#555;">You will receive an email once your account is approved or rejected.</span>
+          <span style="font-size:14px;color:#555;">You will receive an email once approved or rejected.</span>
         </div>
-        <p style="color:#666;font-size:13px;">Thank you for registering with SmartCart!</p>
       </div>
     </div>
     """
@@ -351,7 +332,7 @@ def verify_otp_post():
     session.pop('signup_name', None)
     session.pop('signup_email', None)
 
-    flash("Registration submitted! Awaiting Super Admin approval. You'll receive an email once approved.", "success")
+    flash("Registration submitted! Awaiting Super Admin approval.", "success")
     return redirect('/admin-login')
 
 
@@ -362,9 +343,7 @@ def verify_otp_post():
 def approve_admin(token):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute(
-        "SELECT * FROM admin WHERE approval_token=? AND approval_status='pending'", (token,)
-    )
+    cursor.execute("SELECT * FROM admin WHERE approval_token=? AND approval_status='pending'", (token,))
     admin = cursor.fetchone()
 
     if not admin:
@@ -381,25 +360,18 @@ def approve_admin(token):
         conn.commit()
         msg = Message("✅ Your SmartCart Admin Account is Approved!", sender=config.MAIL_USERNAME, recipients=[admin['email']])
         msg.html = f"""
-        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #ddd;border-radius:10px;overflow:hidden;">
-          <div style="background:#2e7d32;color:white;padding:24px 32px;">
-            <h2 style="margin:0;">✅ Account Approved!</h2>
-          </div>
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;">
+          <div style="background:#2e7d32;color:white;padding:24px 32px;"><h2>✅ Account Approved!</h2></div>
           <div style="padding:24px 32px;">
-            <h3 style="color:#222;">Hi {admin['name']},</h3>
-            <p style="color:#444;">Your SmartCart admin account has been <strong style="color:#2e7d32;">approved</strong> by the Super Admin.</p>
-            <p style="color:#444;">You can now login and start managing your products.</p>
+            <h3>Hi {admin['name']},</h3>
+            <p>Your SmartCart admin account has been <strong style="color:#2e7d32;">approved</strong>!</p>
             <div style="text-align:center;margin:28px 0;">
-              <a href="{url_for('super_admin_admins', _external=True)}"
-                 style="background:#2874f0;color:white;padding:14px 36px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700;display:inline-block;">
-                 Login to Admin Panel →
-              </a>
+              <a href="{url_for('admin_login', _external=True)}" style="background:#2874f0;color:white;padding:14px 36px;border-radius:8px;text-decoration:none;font-weight:700;">Login Now →</a>
             </div>
           </div>
-        </div>
-        """
+        </div>"""
         mail.send(msg)
-        flash(f"Admin '{admin['name']}' approved and notified by email!", "success")
+        flash(f"Admin '{admin['name']}' approved!", "success")
     except Exception as e:
         conn.rollback()
         flash(f"Error: {str(e)}", "danger")
@@ -413,9 +385,7 @@ def approve_admin(token):
 def reject_admin(token):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute(
-        "SELECT * FROM admin WHERE approval_token=? AND approval_status='pending'", (token,)
-    )
+    cursor.execute("SELECT * FROM admin WHERE approval_token=? AND approval_status='pending'", (token,))
     admin = cursor.fetchone()
 
     if not admin:
@@ -432,19 +402,15 @@ def reject_admin(token):
         conn.commit()
         msg = Message("❌ SmartCart Admin Account — Not Approved", sender=config.MAIL_USERNAME, recipients=[admin['email']])
         msg.html = f"""
-        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #ddd;border-radius:10px;overflow:hidden;">
-          <div style="background:#c62828;color:white;padding:24px 32px;">
-            <h2 style="margin:0;">❌ Account Not Approved</h2>
-          </div>
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;">
+          <div style="background:#c62828;color:white;padding:24px 32px;"><h2>❌ Account Not Approved</h2></div>
           <div style="padding:24px 32px;">
-            <h3 style="color:#222;">Hi {admin['name']},</h3>
-            <p style="color:#444;">Unfortunately your SmartCart admin account request has been <strong style="color:#c62828;">rejected</strong> by the Super Admin.</p>
-            <p style="color:#444;">If you believe this is a mistake, please contact the platform administrator.</p>
+            <h3>Hi {admin['name']},</h3>
+            <p>Your admin account request has been <strong style="color:#c62828;">rejected</strong>.</p>
           </div>
-        </div>
-        """
+        </div>"""
         mail.send(msg)
-        flash(f"Admin '{admin['name']}' rejected and notified by email.", "success")
+        flash(f"Admin '{admin['name']}' rejected.", "success")
     except Exception as e:
         conn.rollback()
         flash(f"Error: {str(e)}", "danger")
@@ -471,24 +437,22 @@ def approve_admin_panel(admin_id):
         return redirect('/super-admin/admins')
     admin = dict(admin)
     try:
-        cursor.execute(
-            "UPDATE admin SET approval_status='approved', approval_token=NULL WHERE admin_id=?", (admin_id,)
-        )
+        cursor.execute("UPDATE admin SET approval_status='approved', approval_token=NULL WHERE admin_id=?", (admin_id,))
         conn.commit()
         msg = Message("✅ Your SmartCart Admin Account is Approved!", sender=config.MAIL_USERNAME, recipients=[admin['email']])
         msg.html = f"""
-        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #ddd;border-radius:10px;overflow:hidden;">
-          <div style="background:#2e7d32;color:white;padding:24px 32px;"><h2 style="margin:0;">✅ Account Approved!</h2></div>
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;">
+          <div style="background:#2e7d32;color:white;padding:24px 32px;"><h2>✅ Account Approved!</h2></div>
           <div style="padding:24px 32px;">
             <h3>Hi {admin['name']},</h3>
-            <p>Your SmartCart admin account has been <strong style="color:#2e7d32;">approved</strong>!</p>
+            <p>Your SmartCart admin account has been <strong>approved</strong>!</p>
             <div style="text-align:center;margin:24px 0;">
               <a href="{url_for('admin_login', _external=True)}" style="background:#2874f0;color:white;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;">Login Now →</a>
             </div>
           </div>
         </div>"""
         mail.send(msg)
-        flash(f"Admin '{admin['name']}' approved and notified!", "success")
+        flash(f"Admin '{admin['name']}' approved!", "success")
     except Exception as e:
         conn.rollback()
         flash(f"Error: {str(e)}", "danger")
@@ -511,22 +475,19 @@ def reject_admin_panel(admin_id):
         return redirect('/super-admin/admins')
     admin = dict(admin)
     try:
-        cursor.execute(
-            "UPDATE admin SET approval_status='rejected', approval_token=NULL WHERE admin_id=?", (admin_id,)
-        )
+        cursor.execute("UPDATE admin SET approval_status='rejected', approval_token=NULL WHERE admin_id=?", (admin_id,))
         conn.commit()
         msg = Message("❌ SmartCart Admin Account — Not Approved", sender=config.MAIL_USERNAME, recipients=[admin['email']])
         msg.html = f"""
-        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #ddd;border-radius:10px;overflow:hidden;">
-          <div style="background:#c62828;color:white;padding:24px 32px;"><h2 style="margin:0;">❌ Account Not Approved</h2></div>
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;">
+          <div style="background:#c62828;color:white;padding:24px 32px;"><h2>❌ Not Approved</h2></div>
           <div style="padding:24px 32px;">
             <h3>Hi {admin['name']},</h3>
-            <p>Your admin account request has been <strong style="color:#c62828;">rejected</strong>.</p>
-            <p style="color:#666;">Contact the platform administrator if you believe this is a mistake.</p>
+            <p>Your admin account request has been <strong>rejected</strong>.</p>
           </div>
         </div>"""
         mail.send(msg)
-        flash(f"Admin '{admin['name']}' rejected and notified.", "success")
+        flash(f"Admin '{admin['name']}' rejected.", "success")
     except Exception as e:
         conn.rollback()
         flash(f"Error: {str(e)}", "danger")
@@ -642,10 +603,10 @@ def admin_login():
 
     status = admin.get('approval_status', 'approved')
     if status == 'pending':
-        flash("⏳ Your account is pending Super Admin approval. You'll receive an email once approved.", "warning")
+        flash("⏳ Your account is pending Super Admin approval.", "warning")
         return redirect('/admin-login')
     if status == 'rejected':
-        flash("❌ Your admin account has been rejected. Contact the platform administrator.", "danger")
+        flash("❌ Your admin account has been rejected.", "danger")
         return redirect('/admin-login')
 
     session['admin_id']       = admin['admin_id']
@@ -742,7 +703,7 @@ def super_admin_dashboard():
     total_users = cursor.fetchone()['total']
     cursor.execute("SELECT COUNT(*) as total FROM orders")
     total_orders = cursor.fetchone()['total']
-    cursor.execute("SELECT SUM(amount) as revenue FROM orders WHERE payment_status='paid'")
+    cursor.execute("SELECT COALESCE(SUM(amount), 0) as revenue FROM orders WHERE payment_status='paid'")
     revenue = cursor.fetchone()['revenue'] or 0
     cursor.execute("SELECT COUNT(*) as total FROM admin WHERE is_super_admin=0 AND approval_status='approved'")
     total_admins = cursor.fetchone()['total']
@@ -856,24 +817,21 @@ def super_admin_users():
 
     conn = get_db_connection()
     cursor = conn.cursor()
-
     cursor.execute("""
         SELECT u.*, COUNT(o.order_id) as order_count
         FROM users u LEFT JOIN orders o ON u.user_id=o.user_id
         GROUP BY u.user_id ORDER BY u.created_at DESC
     """)
-
     users = cursor.fetchall()
     conn.close()
 
-    # ✅ Convert rows to dict and fix created_at
     users = [dict(u) for u in users]
-
     for u in users:
         if u.get('created_at'):
-            u['created_at'] = datetime.strptime(
-                u['created_at'], "%Y-%m-%d %H:%M:%S"
-            )
+            try:
+                u['created_at'] = datetime.strptime(u['created_at'], "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                pass  # Keep as string if format differs
 
     return render_template("admin/manage_users.html", users=users)
 
@@ -1047,9 +1005,10 @@ def update_item(item_id):
     if new_image and new_image.filename != "":
         new_filename = secure_filename(new_image.filename)
         new_image.save(os.path.join(app.config['UPLOAD_FOLDER'], new_filename))
-        old_path = os.path.join(app.config['UPLOAD_FOLDER'], old_image_name)
-        if os.path.exists(old_path):
-            os.remove(old_path)
+        if old_image_name:
+            old_path = os.path.join(app.config['UPLOAD_FOLDER'], old_image_name)
+            if os.path.exists(old_path):
+                os.remove(old_path)
         final_image = new_filename
     else:
         final_image = old_image_name
@@ -1090,9 +1049,10 @@ def delete_item(item_id):
         flash("Product not found or access denied!", "danger")
         return redirect('/admin/item-list')
 
-    img_path = os.path.join(app.config['UPLOAD_FOLDER'], product['image'])
-    if os.path.exists(img_path):
-        os.remove(img_path)
+    if product['image']:
+        img_path = os.path.join(app.config['UPLOAD_FOLDER'], product['image'])
+        if os.path.exists(img_path):
+            os.remove(img_path)
 
     try:
         cursor.execute("DELETE FROM products WHERE product_id=?", (item_id,))
@@ -1773,5 +1733,10 @@ def user_profile_update():
     return redirect('/user/profile')
 
 
+# =========================================================
+# FIX 3: Correct entry point for PythonAnywhere
+# The WSGI file on PythonAnywhere imports 'app' from this file.
+# Do NOT use app.run() in production — PythonAnywhere handles that.
+# =========================================================
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False)  # debug=False for production safety
