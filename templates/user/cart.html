@@ -31,7 +31,7 @@
                             <a href="/user/cart/decrease/{{ pid }}">−</a>
                             <span>{{ item.quantity }}</span>
                             <a href="/user/cart/increase/{{ pid }}">+</a>
-                            <a href="/user/cart/remove/{{ pid }}" style="margin-left:10px;color:#d32f2f;font-size:13px;">Remove</a>
+                            <a href="/user/cart/remove/{{ pid }}" class="remove-btn">Remove</a>
                         </div>
                         <p style="font-size:13px;color:#388e3c;">Subtotal: ₹{{ "%.2f"|format(item.price * item.quantity) }}</p>
                     </div>
